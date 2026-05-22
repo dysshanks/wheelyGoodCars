@@ -7,14 +7,41 @@ use Illuminate\Support\Facades\Log;
 
 class RdwService
 {
-    private const BASE_URL = 'https://opendata.rdw.nl/resource/m9d7-ebf2.json';
+    private const SERVICE_URL = 'http://127.0.0.1:8001/lookup';
 
     public function lookup(string $licensePlate): ?array
     {
         $plate = strtoupper(str_replace('-', '', $licensePlate));
 
         try {
-            $response = Http::timeout(5)->get(self::BASE_URL, [
+            $response = Http::timeout(5)->get(self::SERVICE_URL . '/' . $plate);
+
+            if ($response->successful()) {
+                return $response->json();
+            }
+
+            Log::warning('RDW Python service returned error', [
+                'plate' => $plate,
+                'status' => $response->status(),
+            ]);
+
+            return null;
+        } catch (\Exception $e) {
+            Log::error('RDW Python service unavailable, falling back to direct RDW API', [
+                'plate' => $plate,
+                'error' => $e->getMessage(),
+            ]);
+
+            return $this->fallbackLookup($plate);
+        }
+    }
+
+    private function fallbackLookup(string $plate): ?array
+    {
+        $baseUrl = 'https://opendata.rdw.nl/resource/m9d7-ebf2.json';
+
+        try {
+            $response = Http::timeout(5)->get($baseUrl, [
                 '$where' => "kenteken='{$plate}'",
                 '$limit' => 1,
             ]);
@@ -46,7 +73,7 @@ class RdwService
                     : null,
             ];
         } catch (\Exception $e) {
-            Log::error('RDW lookup failed', ['plate' => $plate, 'error' => $e->getMessage()]);
+            Log::error('RDW fallback lookup failed', ['plate' => $plate, 'error' => $e->getMessage()]);
             return null;
         }
     }

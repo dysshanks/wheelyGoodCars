@@ -3,77 +3,33 @@
 
 @section('content')
     <div class="max-w-md mx-auto fade-in">
-        <div class="text-center mb-8">
-            <p class="text-brand-500 text-xs font-display font-600 uppercase tracking-widest mb-2">Nieuw account</p>
-            <h1 class="font-display text-3xl font-700 text-white">Registreren</h1>
+        <div class="text-center mb-3xl">
+            <p class="section-header-badge">Nieuw account</p>
+            <h1 class="section-header-title">Registreren</h1>
         </div>
 
-        <div class="bg-card border border-border rounded-2xl p-8">
-            <form method="POST" action="{{ route('register') }}">
-                @csrf
-
-                <div class="mb-5">
-                    <label class="block text-xs font-display font-600 uppercase tracking-wider text-zinc-400 mb-2">
-                        Naam
-                    </label>
-                    <input type="text" name="name" value="{{ old('name') }}" required autofocus
-                           class="w-full bg-surface border border-border rounded-lg px-4 py-3 text-white text-sm
-                              focus:border-brand-500 transition {{ $errors->has('name') ? 'border-red-500' : '' }}">
-                    @error('name')
-                    <p class="mt-1.5 text-red-400 text-xs">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="mb-5">
-                    <label class="block text-xs font-display font-600 uppercase tracking-wider text-zinc-400 mb-2">
-                        E-mailadres
-                    </label>
-                    <input type="email" name="email" value="{{ old('email') }}" required
-                           class="w-full bg-surface border border-border rounded-lg px-4 py-3 text-white text-sm
-                              focus:border-brand-500 transition {{ $errors->has('email') ? 'border-red-500' : '' }}">
-                    @error('email')
-                    <p class="mt-1.5 text-red-400 text-xs">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="mb-5">
-                    <label class="block text-xs font-display font-600 uppercase tracking-wider text-zinc-400 mb-2">
-                        Telefoonnummer <span class="text-zinc-600 normal-case font-400 tracking-normal">(optioneel)</span>
-                    </label>
-                    <input type="text" name="phone_number" value="{{ old('phone_number') }}"
-                           class="w-full bg-surface border border-border rounded-lg px-4 py-3 text-white text-sm
-                              focus:border-brand-500 transition">
-                </div>
-
-                <div class="mb-5">
-                    <label class="block text-xs font-display font-600 uppercase tracking-wider text-zinc-400 mb-2">
-                        Wachtwoord
-                    </label>
-                    <input type="password" name="password" required
-                           class="w-full bg-surface border border-border rounded-lg px-4 py-3 text-white text-sm
-                              focus:border-brand-500 transition {{ $errors->has('password') ? 'border-red-500' : '' }}">
-                    @error('password')
-                    <p class="mt-1.5 text-red-400 text-xs">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="mb-6">
-                    <label class="block text-xs font-display font-600 uppercase tracking-wider text-zinc-400 mb-2">
-                        Wachtwoord bevestigen
-                    </label>
-                    <input type="password" name="password_confirmation" required
-                           class="w-full bg-surface border border-border rounded-lg px-4 py-3 text-white text-sm
-                              focus:border-brand-500 transition">
-                </div>
-
-                <button type="submit"
-                        class="w-full bg-brand-500 hover:bg-brand-600 active:scale-[.98] text-white font-display font-700 py-3.5 rounded-xl transition-all">
-                    Account aanmaken →
-                </button>
-            </form>
+        <div class="card">
+            <div class="card-body p-3xl">
+                <form method="POST" action="{{ route('register') }}" data-validate>
+                    @csrf
+                    <x-input-group label="Naam" name="name" :value="old('name')" required :error="$errors->first('name')" />
+                    <x-input-group label="E-mailadres" name="email" type="email" :value="old('email')" required :error="$errors->first('email')" />
+                    <x-input-group label="Telefoonnummer" name="phone_number" :value="old('phone_number')" />
+                    <div class="field-wrapper mb-xl">
+                        <label class="input-label" for="password">Wachtwoord</label>
+                        <input type="password" name="password" id="password" required class="input-field @error('password') is-invalid @enderror" data-validate>
+                        @error('password')<p class="field-error">⚠ {{ $message }}</p>@enderror
+                    </div>
+                    <div class="field-wrapper mb-2xl">
+                        <label class="input-label" for="password_confirmation">Wachtwoord bevestigen</label>
+                        <input type="password" name="password_confirmation" id="password_confirmation" required class="input-field" data-validate>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-full">Account aanmaken →</button>
+                </form>
+            </div>
         </div>
 
-        <p class="text-center text-zinc-500 text-sm mt-6">
+        <p class="text-center text-zinc-500 mt-2xl text-sm">
             Al een account?
             <a href="{{ route('login') }}" class="text-brand-400 hover:text-brand-300 transition-colors">Inloggen</a>
         </p>

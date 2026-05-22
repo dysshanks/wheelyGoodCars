@@ -140,7 +140,7 @@
 
         .status-active { background: #d1fae5; color: #065f46; }
         .status-sold   { background: #f3f4f6; color: #6b7280; }
-    </style>x
+    </style>
 </head>
 <body>
 
