@@ -52,42 +52,57 @@
         ::-webkit-scrollbar-track { background: #0f0f0f; }
         ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 3px; }
     </style>
+    @livewireStyles
 </head>
 <body class="bg-surface text-white min-h-full antialiased">
 
-{{-- NAV --}}
-<nav class="flex items-center gap-6">
-    @auth
-        <a href="{{ route('cars.index') }}"
-           class="text-sm font-medium {{ request()->routeIs('cars.index') ? 'text-brand-400' : 'text-zinc-400 hover:text-white' }} transition-colors">
-            Mijn auto's
-        </a>
-        <span class="text-zinc-600 text-sm">{{ Auth::user()->name }}</span>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="text-zinc-400 hover:text-white text-sm transition-colors">
-                Uitloggen
-            </button>
-        </form>
-        <a href="{{ route('cars.create') }}"
-           class="bg-brand-500 hover:bg-brand-600 text-white text-sm font-display font-600 px-4 py-2 rounded-lg transition-colors">
-            + Auto aanbieden
-        </a>
-        @if(Auth::user()->is_admin)
-            <a href="{{ route('admin.tags') }}" ...>Beheer</a>
-            <a href="{{ route('admin.dashboard') }}"
-               class="text-sm font-medium {{ request()->routeIs('admin.dashboard') ? 'text-brand-400' : 'text-zinc-400 hover:text-white' }} transition-colors">
-                Dashboard
+{{-- Top bar --}}
+<div class="border-b border-border">
+    <div class="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-6">
+            <a href="{{ route('listings.index') }}"
+               class="font-display text-lg font-800 tracking-tight text-white hover:text-brand-400 transition-colors">
+                AUTO<span class="text-brand-500">MARKT</span>
             </a>
-        @endif
-    @else
-        <a href="{{ route('login') }}" class="text-zinc-400 hover:text-white text-sm transition-colors">Inloggen</a>
-        <a href="{{ route('register') }}"
-           class="bg-brand-500 hover:bg-brand-600 text-white text-sm font-display font-600 px-4 py-2 rounded-lg transition-colors">
-            Registreren
-        </a>
-    @endauth
-</nav>
+            <a href="{{ route('listings.index') }}"
+               class="text-sm font-medium {{ request()->routeIs('listings.*') && !request()->routeIs('listings.show') ? 'text-brand-400' : 'text-zinc-400 hover:text-white' }} transition-colors">
+                Aanbod
+            </a>
+        </div>
+
+        <div class="flex items-center gap-4">
+            @auth
+                <a href="{{ route('cars.index') }}"
+                   class="text-sm font-medium {{ request()->routeIs('cars.*') ? 'text-brand-400' : 'text-zinc-400 hover:text-white' }} transition-colors">
+                    Mijn auto's
+                </a>
+                @if(Auth::user()->is_admin)
+                    <a href="{{ route('admin.tags') }}"
+                       class="text-sm font-medium {{ request()->routeIs('admin.*') ? 'text-brand-400' : 'text-zinc-400 hover:text-white' }} transition-colors">
+                        Beheer
+                    </a>
+                @endif
+                <span class="text-zinc-600 text-sm">{{ Auth::user()->name }}</span>
+                <form method="POST" action="{{ route('logout') }}" class="inline">
+                    @csrf
+                    <button type="submit" class="text-zinc-400 hover:text-white text-sm transition-colors">
+                        Uitloggen
+                    </button>
+                </form>
+                <a href="{{ route('cars.create') }}"
+                   class="bg-brand-500 hover:bg-brand-600 text-white text-sm font-display font-600 px-4 py-2 rounded-lg transition-colors">
+                    + Auto aanbieden
+                </a>
+            @else
+                <a href="{{ route('login') }}" class="text-zinc-400 hover:text-white text-sm transition-colors">Inloggen</a>
+                <a href="{{ route('register') }}"
+                   class="bg-brand-500 hover:bg-brand-600 text-white text-sm font-display font-600 px-4 py-2 rounded-lg transition-colors">
+                    Registreren
+                </a>
+            @endauth
+        </div>
+    </div>
+</div>
 
 @if(session('success'))
     <div class="bg-emerald-950 border-b border-emerald-800 text-emerald-300 text-sm text-center py-3 px-6 fade-in">
@@ -104,5 +119,7 @@
     @yield('content')
 </main>
 
+@livewireScripts
+@stack('scripts')
 </body>
 </html>
