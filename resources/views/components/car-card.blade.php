@@ -2,7 +2,17 @@
 
 <a href="{{ route('listings.show', $listing) }}"
    class="listing-card @if($featured) listing-card--featured @endif">
-    <div class="listing-card__accent"></div>
+    @php $img = $listing->primaryImage(); @endphp
+    @if($img)
+        <div class="listing-card__img-wrap">
+            <img src="{{ $img->url() }}" alt="{{ $listing->make }} {{ $listing->model }}"
+                 class="listing-card__img" loading="lazy">
+        </div>
+    @else
+        <div class="listing-card__noimg">
+            <span class="listing-card__noimg-text">Geen foto</span>
+        </div>
+    @endif
     <div class="listing-card__body">
         <div class="listing-card__top">
             <span class="listing-card__plate">{{ $listing->license_plate }}</span>

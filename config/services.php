@@ -31,4 +31,16 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'image_service' => [
+        'url' => env('IMAGE_SERVICE_URL', 'http://127.0.0.1:8002'),
+    ],
+
+    'rdw_service' => [
+        'url' => env('RDW_SERVICE_URL', 'http://127.0.0.1:8001'),
+    ],
+
+    'seeder_service' => [
+        'url' => env('SEEDER_SERVICE_URL', 'http://127.0.0.1:8003'),
+    ],
+
 ];

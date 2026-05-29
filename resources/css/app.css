@@ -477,6 +477,15 @@ input.is-invalid { border-color: var(--color-error) !important; }
   height: 3px; background: linear-gradient(to right, var(--color-brand-500), var(--color-brand-400));
   flex-shrink: 0;
 }
+.listing-card__img-wrap {
+  width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #111;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+}
+.listing-card__img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform var(--transition-base); min-height: 0;
+}
+.listing-card:hover .listing-card__img { transform: scale(1.05); }
 .listing-card--featured .listing-card__accent { height: 3px; }
 .listing-card__body { padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-md); flex: 1; }
 .listing-card__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
@@ -487,6 +496,16 @@ input.is-invalid { border-color: var(--color-error) !important; }
 .listing-card__spec { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: var(--text-xs); color: #71717a; }
 .listing-card__spec svg { width: var(--space-sm); height: var(--space-sm); flex-shrink: 0; }
 .listing-card__tags { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: auto; }
+
+/* ── Listing card no-image placeholder ── */
+.listing-card__noimg {
+  width: 100%; aspect-ratio: 16 / 9; overflow: hidden; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-card);
+  border-bottom: 1px solid var(--color-border);
+}
+.listing-card__noimg-icon { width: 1.25rem; height: 1.25rem; color: #27272a; }
+.listing-card__noimg-text { font-size: var(--text-xs); color: #3f3f46; font-family: var(--font-display); font-weight: 600; letter-spacing: 0.05em; }
 
 /* ── Search bar ── */
 .search-bar {
@@ -528,6 +547,7 @@ input.is-invalid { border-color: var(--color-error) !important; }
 /* ── Listings grid ── */
 .listings-grid {
   display: grid; grid-template-columns: 1fr; gap: var(--space-xl);
+  grid-auto-flow: dense;
 }
 @media (min-width: 640px) {
   .listings-grid { grid-template-columns: repeat(2, 1fr); }
@@ -578,8 +598,12 @@ input.is-invalid { border-color: var(--color-error) !important; }
 .card-title { font-family: var(--font-display); font-weight: 700; color: #fff; font-size: var(--text-lg); }
 
 /* ── Card table (overrides DaisyUI card overflow: hidden for tables) ── */
-.card-table { overflow-x: auto; }
+.card-table { overflow-x: auto; --card-padding: 0; }
 .card-table > .data-table { min-width: 640px; }
+.card-table > .data-table thead th:first-child { padding-left: var(--space-lg); }
+.card-table > .data-table tbody td:first-child { padding-left: var(--space-lg); }
+.card-table > .data-table thead th:last-child { padding-right: var(--space-lg); }
+.card-table > .data-table tbody td:last-child { padding-right: var(--space-lg); }
 
 /* ── Card hero variant ── */
 .card--hero { background: linear-gradient(135deg, rgba(249,115,22,0.08) 0%, transparent 100%); border-color: rgba(249,115,22,0.2); }
@@ -612,3 +636,32 @@ input.is-invalid { border-color: var(--color-error) !important; }
 .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 .text-success-text\/70 { color: rgba(110, 231, 183, 0.7); }
 .no-underline { text-decoration: none; }
+
+/* ── Car gallery (auto-scroll) ── */
+.car-gallery {
+  position: relative; overflow: hidden; border-radius: var(--radius-lg);
+  background: #000; aspect-ratio: 16 / 9;
+}
+.car-gallery__slide {
+  position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease;
+  display: flex; align-items: center; justify-content: center;
+}
+.car-gallery__slide--active { opacity: 1; z-index: 1; }
+.car-gallery__img {
+  width: 100%; height: 100%; object-fit: contain;
+  display: block;
+}
+.car-gallery__delete {
+  position: absolute; top: var(--space-sm); right: var(--space-sm); z-index: 2;
+}
+.car-gallery__dots {
+  display: flex; justify-content: center; gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+.car-gallery__dot {
+  width: var(--space-sm); height: var(--space-sm); border-radius: var(--radius-full);
+  background: var(--color-border); border: none; cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.car-gallery__dot--active { background: var(--color-brand-500); }
+.car-gallery__dot:hover { background: #52525b; }

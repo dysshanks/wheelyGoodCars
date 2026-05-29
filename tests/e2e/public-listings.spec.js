@@ -79,6 +79,38 @@ test.describe('F5: Playful Grid', () => {
         await page.goto('/listings');
         await page.waitForSelector('a[href*="/listings/"]', { timeout: 10000 });
         const firstCar = page.locator('a[href*="/listings/"]').first();
-        await expect(firstCar).toHaveAttribute('class', /md:col-span-2/);
+        await expect(firstCar).toHaveAttribute('class', /listing-card--featured/);
+    });
+});
+
+test.describe('F12: Tags on Listing Cards', () => {
+    test('listing cards show tag badges', async ({ page }) => {
+        await page.goto('/listings');
+        const badges = page.locator('.listing-card__tags .tag-badge');
+        const count = await badges.count();
+        expect(count).toBeGreaterThan(0);
+    });
+
+    test('tag filter limits results', async ({ page }) => {
+        await page.goto('/listings');
+        const select = page.locator('select').first();
+        const options = await select.locator('option').all();
+
+        const nonEmptyOptions = [];
+        for (const opt of options) {
+            const val = await opt.getAttribute('value');
+            if (val && val !== '') {
+                nonEmptyOptions.push(val);
+            }
+        }
+        expect(nonEmptyOptions.length).toBeGreaterThan(0);
+
+        if (nonEmptyOptions.length > 0) {
+            const before = await page.locator('a[href*="/listings/"]').count();
+            await select.selectOption(nonEmptyOptions[0]);
+            await page.waitForTimeout(600);
+            const after = await page.locator('a[href*="/listings/"]').count();
+            expect(after).toBeLessThanOrEqual(before);
+        }
     });
 });

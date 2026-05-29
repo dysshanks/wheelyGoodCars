@@ -2,12 +2,31 @@
 
 namespace Database\Factories;
 
+use App\Models\CarImage;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class CarFactory extends Factory
 {
+    protected static ?array $seedImages = null;
+
+    protected static function loadSeedImages(): array
+    {
+        if (static::$seedImages !== null) {
+            return static::$seedImages;
+        }
+
+        $path = base_path('python-services/image-service/_seed_filenames.txt');
+        if (file_exists($path)) {
+            $files = array_filter(array_map('trim', file($path)));
+            static::$seedImages = $files ?: [];
+        } else {
+            static::$seedImages = [];
+        }
+
+        return static::$seedImages;
+    }
     public function definition(): array
     {
         $catalogue = [
@@ -87,6 +106,17 @@ class CarFactory extends Factory
         return $this->afterCreating(function ($car) {
             $tags = Tag::inRandomOrder()->limit(fake()->numberBetween(1, 4))->get();
             $car->tags()->attach($tags);
+
+            if (fake()->boolean(30)) {
+                $images = static::loadSeedImages();
+                if (!empty($images)) {
+                    $car->images()->create([
+                        'file_path'      => $images[array_rand($images)],
+                        'original_name'  => "{$car->make}_{$car->model}.jpg",
+                        'sort_order'     => 0,
+                    ]);
+                }
+            }
         });
     }
 }

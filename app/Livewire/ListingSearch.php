@@ -27,7 +27,7 @@ class ListingSearch extends Component
 
     public function render()
     {
-        $query = Car::whereNull('sold_at')->with('tags');
+        $query = Car::whereNull('sold_at')->with('tags', 'images');
 
         if ($this->search) {
             $query->where(function ($q) {

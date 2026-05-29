@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Car;
+use App\Models\CarImage;
+use App\Services\ImageService;
 use App\Services\RdwService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -11,13 +13,17 @@ use Illuminate\Validation\ValidationException;
 
 class CarController extends Controller
 {
-    public function __construct(protected RdwService $rdw) {}
+    public function __construct(
+        protected RdwService $rdw,
+        protected ImageService $images,
+    ) {}
 
     public function index()
     {
         try {
             $cars = Auth::user()
                 ->cars()
+                ->with('images')
                 ->latest()
                 ->paginate(15);
 
@@ -88,9 +94,22 @@ class CarController extends Controller
                 'color'           => ['nullable', 'string', 'max:100'],
             ]);
 
-            Auth::user()->cars()->create($validated);
+            $car = Auth::user()->cars()->create($validated);
 
-            return redirect()->route('cars.index')
+            if ($request->hasFile('images')) {
+                foreach ($request->file('images') as $i => $file) {
+                    $filename = $this->images->upload($file->path(), $file->getClientOriginalName());
+                    if ($filename) {
+                        $car->images()->create([
+                            'file_path'      => $filename,
+                            'original_name'  => $file->getClientOriginalName(),
+                            'sort_order'     => $i,
+                        ]);
+                    }
+                }
+            }
+
+            return redirect()->route('cars.show', $car)
                 ->with('success', 'Auto succesvol aangeboden!');
 
         } catch (ValidationException $e) {
@@ -110,6 +129,7 @@ class CarController extends Controller
     {
         try {
             abort_if($car->user_id !== Auth::id(), 403);
+            $car->load('images');
             return view('cars.car.show', compact('car'));
         } catch (\Exception $e) {
             logger()->error('Failed to show car', ['car_id' => $car->id ?? 'unknown', 'error' => $e->getMessage()]);
@@ -118,10 +138,70 @@ class CarController extends Controller
         }
     }
 
+    public function uploadImages(Request $request, Car $car)
+    {
+        try {
+            abort_if($car->user_id !== Auth::id(), 403);
+
+            $request->validate([
+                'images'   => ['required', 'array', 'max:10'],
+                'images.*' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
+            ]);
+
+            $lastOrder = $car->images()->max('sort_order') ?? 0;
+            $uploaded  = 0;
+
+            foreach ($request->file('images') as $i => $file) {
+                $filename = $this->images->upload($file->path(), $file->getClientOriginalName());
+                if ($filename) {
+                    $car->images()->create([
+                        'file_path'      => $filename,
+                        'original_name'  => $file->getClientOriginalName(),
+                        'sort_order'     => $lastOrder + $i + 1,
+                    ]);
+                    $uploaded++;
+                }
+            }
+
+            if ($uploaded === 0) {
+                return back()->with('error', 'Kon geen afbeeldingen uploaden. Image service mogelijk niet beschikbaar.');
+            }
+
+            return back()->with('success', "{$uploaded} afbeeldingen geüpload.");
+
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors())->withInput();
+        } catch (\Exception $e) {
+            logger()->error('Failed to upload images', ['car_id' => $car->id ?? 'unknown', 'error' => $e->getMessage()]);
+            return back()->with('error', 'Kon afbeeldingen niet uploaden.');
+        }
+    }
+
+    public function destroyImage(CarImage $image)
+    {
+        try {
+            $car = $image->car;
+            abort_if($car->user_id !== Auth::id(), 403);
+
+            $this->images->delete($image->file_path);
+            $image->delete();
+
+            return back()->with('success', 'Afbeelding verwijderd.');
+        } catch (\Exception $e) {
+            logger()->error('Failed to delete image', ['image_id' => $image->id ?? 'unknown', 'error' => $e->getMessage()]);
+            return back()->with('error', 'Kon afbeelding niet verwijderen.');
+        }
+    }
+
     public function destroy(Car $car)
     {
         try {
             abort_if($car->user_id !== Auth::id(), 403);
+
+            foreach ($car->images as $image) {
+                $this->images->delete($image->file_path);
+            }
+
             $car->delete();
 
             return redirect()->route('cars.index')

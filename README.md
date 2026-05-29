@@ -12,12 +12,13 @@
 ```bash
 composer install
 php artisan key:generate
+php artisan storage:link
 php artisan migrate:fresh --seed
 npm install
 npm run build
 ```
 
-7. Start de Python RDW microservice (aparte terminal — zie [Python Microservice](#python-microservice) voor volledige installatie):
+7. Start de Python RDW microservice (zie [Python Microservices](#python-microservices) voor installatie):
 
 ```bash
 cd python-services/rdw-service
@@ -45,18 +46,23 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8001
 - **F12** — Tags zichtbaar op overzichtskaarten
 
 ### Front-end (aanbieder)
-- **A1** — Multi-step form: kenteken → RDW gegevens → prijs & opslaan
-- **A2** — Overzicht van eigen auto's in tabel
-- **A3** — Auto verwijderen
+- **A1** — Multi-step form: kenteken → RDW gegevens → foto's → prijs & opslaan
+- **A2** — Overzicht van eigen auto's in tabel met status badges
+- **A3** — Foto uploaden (JPEG/PNG/WebP, max 10, UUID-filenames) en verwijderen
 
 ### Backend
 - **B1** — RDW API lookup via Python microservice (FastAPI) met Laravel fallback
-- **B2** — Seeders: 250+ auto's, 150 aanbieders, 20 tags
+- **B2** — Seeders: 250+ auto's, 150 aanbieders, 20 tags, 30 seed afbeeldingen
 - **B3** — PDF generatie van voertuiggegevens
 - **B4** — Tag statistieken (uitgesplitst actief/verkocht)
 - **B5** — Opvallende aanbieders detectie (6 signalen)
 - **B6** — Live dashboard met Chart.js, 10s refresh, fullscreen
 - **B8** — Views per auto
+- **SC1** — Database indexes: composite keys op `sold_at+created_at`, `make+model`, price, etc.
+- **SC2** — Query optimalisatie: aggregatie in Admin dashboard (14→3 queries), N+1 fix in sellers, eager loading
+- **SC3** — Rate limiting: login (5/min), register (3/h), car creation (10/min), lookup (30/min), listings (60/min)
+- **SC4** — N+1 detectie: `Model::preventLazyLoading()` in non-production
+- **SC5** — Read/write database splitsing: `DB_HOST_READ` / `DB_HOST_WRITE` ondersteund
 
 ## Styling
 
@@ -96,7 +102,7 @@ npm run test:report
 |---------|---------|
 | `tests/e2e/public-listings.spec.js` | F2, F3, F4, F5, F12 |
 | `tests/e2e/auth.spec.js` | Login, register |
-| `tests/e2e/seller-cars.spec.js` | A1, A2, A3 |
+| `tests/e2e/seller-cars.spec.js` | A1, A2, A3 (incl. image upload/delete) |
 | `tests/e2e/admin.spec.js` | B4, B5, B6 |
 | `tests/e2e/python-rdw.spec.js` | B1 (direct op Python service) |
 
@@ -104,15 +110,19 @@ Playwright start automatisch:
 - Laravel dev server op `:8000`
 - Python RDW microservice op `:8001`
 
-## Python Microservice
+> **Let op**: De Python Image Service en Seeder Service zijn niet meer nodig. Afbeeldingen worden lokaal opgeslagen in `storage/app/public/car-images/` en geserveerd via de `GET /images/cars/{filename}` route.
+
+## Python Microservices
+
+### RDW Service (poort 8001)
 
 De RDW lookup draait in een aparte **FastAPI** service. Als deze niet beschikbaar is, valt Laravel terug op een directe RDW API call.
 
-### Vereisten
+#### Vereisten
 
 - Python 3.13+
 
-### Installatie (eenmalig)
+#### Installatie (eenmalig)
 
 ```bash
 cd python-services/rdw-service
@@ -122,7 +132,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### Handmatig starten
+#### Handmatig starten
 
 ```bash
 cd python-services/rdw-service
@@ -131,14 +141,14 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8001 --reload
 
 De service draait dan op `http://127.0.0.1:8001`.
 
-### Endpoints
+#### Endpoints
 
 | Endpoint | Beschrijving |
 |----------|-------------|
 | `GET /health` | Health check |
 | `GET /lookup/{kenteken}` | Voertuiggegevens ophalen |
 
-### Testen of de service werkt
+#### Testen of de service werkt
 
 ```bash
 curl http://127.0.0.1:8001/health
@@ -147,6 +157,18 @@ curl http://127.0.0.1:8001/health
 curl http://127.0.0.1:8001/lookup/XX-999-X
 # {"license_plate":"XX-999-X","make":"...",...}
 ```
+
+### Afbeeldingen
+
+Afbeeldingen worden **lokaal** verwerkt — geen aparte image service nodig:
+
+| Stap | Beschrijving |
+|------|-------------|
+| Upload | `ImageService` slaat bestanden op in `storage/app/public/car-images/` met UUID-filename |
+| Serveren | Route `GET /images/cars/{filename}` serveert via Laravel |
+| Seed | 30 vooraf geladen afbeeldingen in `python-services/image-service/storage/`, ook via Laravel geserveerd |
+
+> De Python Image Service (`python-services/image-service/`) is optioneel — alleen nodig als je de FastAPI variant wilt gebruiken.
 
 ## ERD
 

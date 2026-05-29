@@ -22,6 +22,22 @@
             </div>
         </div>
 
+        @if($listing->images->isNotEmpty())
+            <div class="card mb-2xl">
+                <div class="card-body">
+                    <h2 class="card-title mb-lg">Foto's</h2>
+                    <div class="car-gallery" id="listingGallery">
+                        @foreach($listing->images as $image)
+                            <div class="car-gallery__slide @if($loop->first) car-gallery__slide--active @endif">
+                                <img src="{{ $image->url() }}" alt="{{ $listing->make }} {{ $listing->model }}" class="car-gallery__img" loading="lazy">
+                            </div>
+                        @endforeach
+                    </div>
+                    <div class="car-gallery__dots" id="galleryDots"></div>
+                </div>
+            </div>
+        @endif
+
         <div class="card mb-2xl">
             <div class="card-body">
                 <h2 class="card-title mb-lg">Voertuiggegevens</h2>
@@ -88,16 +104,47 @@
 
 @push('scripts')
     <script>
-        setTimeout(() => {
-            const toast = document.getElementById('view-toast');
-            if (toast) {
-                anime({ targets: toast, translateY: [16, 0], opacity: [0, 1], pointerEvents: ['none', 'auto'], duration: 400, easing: 'easeOutElastic(1, .5)' });
-            }
-        }, 10000);
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const toast = document.getElementById('view-toast');
+                if (toast) {
+                    anime({ targets: toast, translateY: [16, 0], opacity: [0, 1], pointerEvents: ['none', 'auto'], duration: 400, easing: 'easeOutElastic(1, .5)' });
+                }
+            }, 10000);
 
-        function dismissToast() {
-            const toast = document.getElementById('view-toast');
-            anime({ targets: toast, translateY: 16, opacity: 0, pointerEvents: 'none', duration: 250, easing: 'easeInQuad' });
-        }
+            window.dismissToast = function () {
+                const toast = document.getElementById('view-toast');
+                anime({ targets: toast, translateY: 16, opacity: 0, pointerEvents: 'none', duration: 250, easing: 'easeInQuad' });
+            };
+
+            const gallery = document.getElementById('listingGallery');
+            if (!gallery || gallery.children.length <= 1) return;
+
+            const dots = document.getElementById('galleryDots');
+            const slides = gallery.children;
+            let current = 0;
+
+            for (let i = 0; i < slides.length; i++) {
+                const dot = document.createElement('button');
+                dot.className = 'car-gallery__dot' + (i === 0 ? ' car-gallery__dot--active' : '');
+                dot.addEventListener('click', () => goTo(i));
+                dots.appendChild(dot);
+            }
+
+            function goTo(index) {
+                slides[current].classList.remove('car-gallery__slide--active');
+                dots.children[current]?.classList.remove('car-gallery__dot--active');
+                current = index;
+                slides[current].classList.add('car-gallery__slide--active');
+                dots.children[current]?.classList.add('car-gallery__dot--active');
+            }
+
+            let interval = setInterval(() => goTo((current + 1) % slides.length), 4000);
+
+            gallery.addEventListener('mouseenter', () => clearInterval(interval));
+            gallery.addEventListener('mouseleave', () => {
+                interval = setInterval(() => goTo((current + 1) % slides.length), 4000);
+            });
+        });
     </script>
 @endpush

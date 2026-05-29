@@ -11,7 +11,7 @@
             <li class="step step-primary font-display font-600 text-white">Prijs & opslaan</li>
         </ul>
 
-        <form method="POST" action="{{ route('cars.store') }}" data-validate>
+        <form method="POST" action="{{ route('cars.store') }}" enctype="multipart/form-data" data-validate>
             @csrf
 
             <div class="alert alert--success mb-2xl">
@@ -70,6 +70,19 @@
                             @error('mileage')<p class="field-error">⚠ {{ $message }}</p>@enderror
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <div class="card mb-2xl">
+                <div class="card-body p-2xl">
+                    <h2 class="card-title mb-xl">Foto's</h2>
+                    <p class="text-zinc-500 text-sm mb-lg">Voeg foto's toe van de auto (max 10, JPEG/PNG/WebP, max 10MB per stuk).</p>
+                    <div class="field-wrapper mb-xl">
+                        <label class="input-label">Bestanden selecteren</label>
+                        <input type="file" name="images[]" multiple accept="image/jpeg,image/png,image/webp" class="input-field file-input" data-validate>
+                        @error('images.*')<p class="field-error">⚠ {{ $message }}</p>@enderror
+                    </div>
+                    <p class="text-zinc-700 text-xs">De foto's worden geüpload via de image service.</p>
                 </div>
             </div>
 

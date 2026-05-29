@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Car extends Model
 {
@@ -41,6 +42,16 @@ class Car extends Model
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(CarImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function primaryImage(): ?CarImage
+    {
+        return $this->images->first();
     }
 
     public function isSold(): bool

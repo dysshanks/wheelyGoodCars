@@ -6,7 +6,7 @@ test.describe('B4: Tag Statistics', () => {
         await page.fill('input[name="email"]', 'test@example.com');
         await page.fill('input[name="password"]', 'password');
         await page.click('button[type="submit"]');
-        await page.waitForURL(/\/listings/);
+        await page.waitForURL(/\/cars/);
     });
 
     test('admin tags page shows tag table', async ({ page }) => {
@@ -30,7 +30,7 @@ test.describe('B5: Suspicious Sellers', () => {
         await page.fill('input[name="email"]', 'test@example.com');
         await page.fill('input[name="password"]', 'password');
         await page.click('button[type="submit"]');
-        await page.waitForURL(/\/listings/);
+        await page.waitForURL(/\/cars/);
     });
 
     test('sellers page shows suspicious users', async ({ page }) => {
@@ -48,7 +48,7 @@ test.describe('B6: Admin Dashboard', () => {
         await page.fill('input[name="email"]', 'test@example.com');
         await page.fill('input[name="password"]', 'password');
         await page.click('button[type="submit"]');
-        await page.waitForURL(/\/listings/);
+        await page.waitForURL(/\/cars/);
     });
 
     test('dashboard loads with stats', async ({ page }) => {

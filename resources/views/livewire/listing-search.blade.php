@@ -19,7 +19,9 @@
 
     <div class="listings-grid">
         @forelse($listings as $listing)
-            @php $isFeatured = $loop->first || $loop->iteration === 4 || $loop->iteration === 8; @endphp
+            @php
+                $isFeatured = $loop->first || $loop->iteration === 4 || $loop->iteration === 8;
+            @endphp
             <x-car-card :listing="$listing" :featured="$isFeatured" />
         @empty
             <div class="empty-state col-span-full">

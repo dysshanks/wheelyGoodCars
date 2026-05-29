@@ -16,7 +16,7 @@ test.describe('Authentication', () => {
         await page.fill('input[name="email"]', 'test@example.com');
         await page.fill('input[name="password"]', 'password');
         await page.click('button[type="submit"]');
-        await expect(page).toHaveURL(/\/listings/);
+        await expect(page).toHaveURL(/\/cars/);
     });
 
     test('shows error on invalid login', async ({ page }) => {
@@ -24,6 +24,6 @@ test.describe('Authentication', () => {
         await page.fill('input[name="email"]', 'wrong@example.com');
         await page.fill('input[name="password"]', 'wrongpass');
         await page.click('button[type="submit"]');
-        await expect(page.locator('text= Ongeldige')).toBeVisible();
+        await expect(page.locator('text=credentials')).toBeVisible();
     });
 });

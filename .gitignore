@@ -21,3 +21,6 @@ yarn-error.log
 */report
 /test-results
 tests/e2e/report/*
+python-services/image-service/storage/*
+python-services/seeder/storage/*
+python-services/image-service/_seed_filenames.txt

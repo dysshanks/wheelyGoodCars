@@ -7,14 +7,13 @@ use Illuminate\Support\Facades\Log;
 
 class RdwService
 {
-    private const SERVICE_URL = 'http://127.0.0.1:8001/lookup';
-
     public function lookup(string $licensePlate): ?array
     {
         $plate = strtoupper(str_replace('-', '', $licensePlate));
+        $serviceUrl = rtrim(config('services.rdw_service.url', 'http://127.0.0.1:8001'), '/') . '/lookup';
 
         try {
-            $response = Http::timeout(5)->get(self::SERVICE_URL . '/' . $plate);
+            $response = Http::timeout(5)->get($serviceUrl . '/' . $plate);
 
             if ($response->successful()) {
                 return $response->json();

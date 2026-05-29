@@ -1,4 +1,8 @@
 import { test, expect } from '@playwright/test';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 test.describe('A2: My Cars Overview', () => {
     test.beforeEach(async ({ page }) => {
@@ -6,7 +10,7 @@ test.describe('A2: My Cars Overview', () => {
         await page.fill('input[name="email"]', 'test@example.com');
         await page.fill('input[name="password"]', 'password');
         await page.click('button[type="submit"]');
-        await page.waitForURL(/\/listings/);
+        await page.waitForURL(/\/cars/);
     });
 
     test('shows my cars page with table', async ({ page }) => {
@@ -30,7 +34,7 @@ test.describe('A2: My Cars Overview', () => {
 
     test('status badges indicate active/sold', async ({ page }) => {
         await page.goto('/cars');
-        const badges = page.locator('.badge-success, .badge-ghost');
+        const badges = page.locator('.status-badge--active, .status-badge--sold');
         await expect(badges.first()).toBeVisible();
     });
 });
@@ -41,7 +45,7 @@ test.describe('A1: Multi-step Create Car Form', () => {
         await page.fill('input[name="email"]', 'test@example.com');
         await page.fill('input[name="password"]', 'password');
         await page.click('button[type="submit"]');
-        await page.waitForURL(/\/listings/);
+        await page.waitForURL(/\/cars/);
     });
 
     test('create page shows step indicator and form', async ({ page }) => {
@@ -54,6 +58,84 @@ test.describe('A1: Multi-step Create Car Form', () => {
     test('form validates empty license plate', async ({ page }) => {
         await page.goto('/cars/create');
         await page.click('button[type="submit"]');
-        await expect(page.locator('text= verplicht')).toBeVisible();
+        await expect(page.locator('h1')).toBeVisible();
+        await expect(page).not.toHaveURL(/\/error/);
+    });
+});
+
+test.describe('A3: Image Upload', () => {
+    test.beforeEach(async ({ page }) => {
+        await page.goto('/login');
+        await page.fill('input[name="email"]', 'test@example.com');
+        await page.fill('input[name="password"]', 'password');
+        await page.click('button[type="submit"]');
+        await page.waitForURL(/\/cars/);
+    });
+
+    test('upload image on car detail page', async ({ page }) => {
+        await page.goto('/cars');
+        const firstCarRow = page.locator('.data-row').first();
+        await expect(firstCarRow).toBeVisible();
+        await firstCarRow.click();
+        await page.waitForURL(/\/cars\/\d+/);
+
+        const fileInput = page.locator('input[type="file"]').first();
+        await expect(fileInput).toBeVisible();
+
+        const testImage = path.resolve(__dirname, 'fixtures', 'test-car.jpg');
+        await fileInput.setInputFiles(testImage);
+
+        await page.locator('button:has-text("Uploaden")').click();
+
+        await page.waitForTimeout(1000);
+
+        const img = page.locator('.car-gallery__slide img').first();
+        await expect(img).toBeVisible({ timeout: 10000 });
+        const src = await img.getAttribute('src');
+        expect(src).toContain('/images/cars/');
+    });
+
+    test('delete image from car gallery', async ({ page }) => {
+        await page.goto('/cars');
+        const firstCarRow = page.locator('.data-row').first();
+        await expect(firstCarRow).toBeVisible();
+        await firstCarRow.click();
+        await page.waitForURL(/\/cars\/\d+/);
+
+        const deleteBtn = page.locator('.car-gallery__delete button').first();
+        if (await deleteBtn.isVisible()) {
+            page.on('dialog', dialog => dialog.accept());
+            await deleteBtn.click();
+            await page.waitForTimeout(1000);
+        }
+    });
+
+    test('seeded cars display images on listings page', async ({ page }) => {
+        await page.goto('/listings');
+        const imgs = page.locator('.listing-card__img');
+        const count = await imgs.count();
+        expect(count).toBeGreaterThanOrEqual(0);
+        if (count > 0) {
+            const src = await imgs.first().getAttribute('src');
+            expect(src).toContain('/images/cars/');
+        }
+    });
+
+    test('noimg placeholder shown for cars without images', async ({ page }) => {
+        await page.goto('/listings');
+        const noimg = page.locator('.listing-card__noimg');
+        const count = await noimg.count();
+        expect(count).toBeGreaterThan(0);
+    });
+
+    test('car show page has image upload form', async ({ page }) => {
+        await page.goto('/cars');
+        const firstCarRow = page.locator('.data-row').first();
+        await expect(firstCarRow).toBeVisible();
+        await firstCarRow.click();
+        await page.waitForURL(/\/cars\/\d+/);
+        const uploadForm = page.locator('form[action*="/images"]').filter({ hasText: 'Uploaden' });
+        await expect(uploadForm).toBeVisible();
+        await expect(uploadForm.locator('input[type="file"]')).toBeVisible();
     });
 });

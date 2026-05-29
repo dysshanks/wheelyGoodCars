@@ -11,7 +11,7 @@ class ListingController extends Controller
     public function index()
     {
         try {
-            $query = Car::whereNull('sold_at')->with('tags');
+            $query = Car::whereNull('sold_at')->with('tags', 'images');
 
             if ($search = request('search')) {
                 $query->where(function ($q) use ($search) {
@@ -44,6 +44,7 @@ class ListingController extends Controller
                 throw new ModelNotFoundException('Deze auto is niet meer beschikbaar.');
             }
 
+            $listing->load('tags', 'images');
             $listing->increment('views');
 
             return view('listings.show', compact('listing'));
